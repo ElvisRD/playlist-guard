@@ -17,6 +17,7 @@ export class NotificationForm {
   private toastService = inject(Toast);
 
   subscribed = output<NotificationSubscription>();
+  subscribedPlaylists = output<string[]>();
   playlists = input<PlaylistSummary[]>([]);
   subscription = input<NotificationSubscription | null>(null);
 
@@ -59,6 +60,30 @@ export class NotificationForm {
 
   get selectedCount(): number {
     return this.selectedPlaylists().size;
+  }
+
+  addNewPlaylistsInSubs(){
+
+    if(this.selectedPlaylists().size === 0) return;
+
+    const playlistIds = Array.from(this.selectedPlaylists());
+    const subscriptionId = this.subscription()?.id;
+
+    if(!subscriptionId) return;
+    
+    this.subscribedPlaylists.emit(playlistIds);
+
+    /* this.notificationService.updateSubscribe(subscriptionId, playlistIds).subscribe({
+      next: (res) => {
+        this.loading = false;
+        console.log(res);
+        
+      },
+      error: (err) => {
+        this.loading = false;
+        
+      },
+    });  */
   }
 
   onSubmit() {

@@ -1,33 +1,10 @@
 <div class="rounded-xl border border-zinc-700 bg-zinc-800 p-6 shadow-lg">
   <h2 class="mb-4 text-lg font-bold text-zinc-100">Suscribirse a Notificaciones</h2>
 
-  <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
-    <div>
-      <label for="email" class="mb-1 block text-sm font-medium text-zinc-300">
-        Email
-      </label>
-      <input
-        id="email"
-        type="email"
-        formControlName="email"
-        placeholder="tu@email.com"
-        class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-custom-purple focus:ring-1 focus:ring-custom-purple"
-      />
-      @if (form.get('email')?.invalid && form.get('email')?.touched) {
-        <p class="mt-1 text-sm text-red-400">
-          @if (form.get('email')?.errors?.['required']) {
-            El email es obligatorio.
-          } @else if (form.get('email')?.errors?.['email']) {
-            Ingresa un email válido.
-          }
-        </p>
-      }
-    </div>
-
+  
+  @if (subscription() && playlists()) {
     <div class="relative">
-      <label class="mb-1 block text-sm font-medium text-zinc-300">
-        Playlists
-      </label>
+      <label class="mb-1 block text-sm font-medium text-zinc-300"> Playlists </label>
       <button
         type="button"
         (click)="toggleDropdown()"
@@ -46,11 +23,10 @@
       </button>
 
       @if (dropdownOpen()) {
+        <div class="fixed inset-0 z-10" (click)="closeDropdown()"></div>
         <div
-          class="fixed inset-0 z-10"
-          (click)="closeDropdown()"
-        ></div>
-        <div class="absolute z-20 mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-800 shadow-xl max-h-60 overflow-y-auto">
+          class="absolute z-20 mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-800 shadow-xl max-h-60 overflow-y-auto"
+        >
           @for (playlist of playlists(); track playlist.id) {
             <label
               class="flex items-center gap-3 px-4 py-2.5 hover:bg-zinc-700/50 cursor-pointer transition-colors"
@@ -71,17 +47,90 @@
     </div>
 
     <button
-      type="submit"
-      [disabled]="loading"
-      class="flex w-full items-center justify-center gap-2 rounded-full bg-custom-purple px-8 py-2.5 text-sm font-semibold text-white/90 transition hover:bg-custom-purple/80 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
-    >
-      @if (loading) {
-        <span class="pi pi-spin pi-spinner"></span>
-      }
-      @if (!loading) {
-        <span class="pi pi-bell"></span>
-      }
-      {{ loading ? 'Suscribiendo...' : 'Solicitar subscripción' }}
-    </button>
-  </form>
+        [disabled]="loading"
+        (click)="addNewPlaylistsInSubs()"
+        class="flex w-full items-center justify-center gap-2 mt-4 rounded-full bg-custom-purple px-8 py-2.5 text-sm font-semibold text-white/90 transition hover:bg-custom-purple/80 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+      >
+        @if (loading) {
+          <span class="pi pi-spin pi-spinner"></span>
+        }
+        {{ loading ? 'Suscribiendo...' : 'Agregar a la suscripción' }}
+      </button>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-4">
+      <div>
+        <label for="email" class="mb-1 block text-sm font-medium text-zinc-300"> Email </label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="tu@email.com"
+          class="w-full rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-zinc-100 placeholder-zinc-500 outline-none transition focus:border-custom-purple focus:ring-1 focus:ring-custom-purple"
+        />
+        @if (form.get('email')?.invalid && form.get('email')?.touched) {
+          <p class="mt-1 text-sm text-red-400">
+            @if (form.get('email')?.errors?.['required']) {
+              El email es obligatorio.
+            } @else if (form.get('email')?.errors?.['email']) {
+              Ingresa un email válido.
+            }
+          </p>
+        }
+      </div>
+
+      <div class="relative">
+        <label class="mb-1 block text-sm font-medium text-zinc-300"> Playlists </label>
+        <button
+          type="button"
+          (click)="toggleDropdown()"
+          class="flex w-full items-center justify-between rounded-xl border border-zinc-700 bg-zinc-900 px-4 py-2.5 text-zinc-100 outline-none transition focus:border-custom-purple focus:ring-1 focus:ring-custom-purple"
+        >
+          <span class="text-sm">
+            @if (selectedCount === 0) {
+              Seleccionar playlists
+            } @else if (selectedCount === playlists().length) {
+              Todas las playlists ({{ selectedCount }})
+            } @else {
+              {{ selectedCount }} playlist(s) seleccionada(s)
+            }
+          </span>
+          <span class="pi pi-chevron-down text-xs text-zinc-400"></span>
+        </button>
+
+        @if (dropdownOpen()) {
+          <div class="fixed inset-0 z-10" (click)="closeDropdown()"></div>
+          <div
+            class="absolute z-20 mt-1 w-full rounded-xl border border-zinc-700 bg-zinc-800 shadow-xl max-h-60 overflow-y-auto"
+          >
+            @for (playlist of playlists(); track playlist.id) {
+              <label
+                class="flex items-center gap-3 px-4 py-2.5 hover:bg-zinc-700/50 cursor-pointer transition-colors"
+              >
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(playlist.id)"
+                  (change)="togglePlaylist(playlist.id)"
+                  class="w-4 h-4 rounded border-zinc-600 bg-zinc-900 text-custom-purple focus:ring-custom-purple focus:ring-offset-0"
+                />
+                <span class="text-sm text-zinc-100 truncate">{{ playlist.title }}</span>
+              </label>
+            } @empty {
+              <p class="px-4 py-3 text-sm text-zinc-500">No tienes playlists guardadas</p>
+            }
+          </div>
+        }
+      </div>
+
+      <button
+        type="submit"
+        [disabled]="loading"
+        class="flex w-full items-center justify-center gap-2 rounded-full bg-custom-purple px-8 py-2.5 text-sm font-semibold text-white/90 transition hover:bg-custom-purple/80 hover:scale-[1.02] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+      >
+        @if (loading) {
+          <span class="pi pi-spin pi-spinner"></span>
+        }
+        {{ loading ? 'Suscribiendo...' : 'Solicitar subscripción' }}
+      </button>
+    </form>
+  }
 </div>

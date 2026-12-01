@@ -4,7 +4,9 @@
 
     @if (loading()) {
       <div class="flex justify-center py-12">
-        <div class="h-10 w-10 animate-spin rounded-full border-4 border-zinc-600 border-t-custom-purple"></div>
+        <div
+          class="h-10 w-10 animate-spin rounded-full border-4 border-zinc-600 border-t-custom-purple"
+        ></div>
       </div>
     } @else {
       <!-- Estado actual -->
@@ -14,12 +16,13 @@
         (refresh)="loadStatus()"
       />
 
-      @if (playlistAvailable()) {
+      @if (playlistsAvailable().length > 0) {
         <div class="mt-6">
           <app-notification-form
             [subscription]="subscription()"
-            [playlists]="playlistAvailable()"
+            [playlists]="playlistsAvailable()"
             (subscribed)="onSubscribed($event)"
+            (subscribedPlaylists)="onSubscribedPlaylists($event)"
           />
         </div>
       }
@@ -29,29 +32,35 @@
         <div class="mt-6 flex flex-wrap gap-4">
           <button
             (click)="sendTestEmail()"
-            [disabled]="testEmailLoading"
-            class="flex items-center gap-2 rounded-xl border border-zinc-600 bg-zinc-800 px-6 py-2.5 text-sm font-medium text-zinc-100 transition hover:border-custom-purple hover:text-custom-purple disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+            [disabled]="testEmailLoading() || countdownEmail() > 0"
+            class="flex items-center gap-2 rounded-xl border border-zinc-600 bg-zinc-800 px-6 py-2.5 text-sm font-medium text-zinc-100 transition not-disabled:hover:border-custom-purple not-disabled:hover:text-custom-purple disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
-            @if (testEmailLoading) {
+            @if (testEmailLoading()) {
               <span class="pi pi-spin pi-spinner"></span>
             } @else {
               <span class="pi pi-envelope"></span>
             }
-            {{ testEmailLoading ? 'Enviando...' : 'Enviar correo de prueba' }}
+            {{
+              testEmailLoading()
+                ? 'Enviando...'
+                : countdownEmail() > 0
+                  ? 'Reenviar en ' + countdownEmail() + 's'
+                  : 'Enviar correo de prueba'
+            }}
           </button>
 
           <button
             (click)="unsubscribe()"
-            [disabled]="unsubscribeLoading"
+            [disabled]="unsubscribeLoading()"
             class="flex items-center gap-2 rounded-xl border border-zinc-600 bg-zinc-800 px-6 py-2.5 text-sm font-medium text-red-500 transition hover:border-red-500 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
           >
-            @if (unsubscribeLoading) {
+            @if (unsubscribeLoading()) {
               <span class="pi pi-spin pi-spinner"></span>
             } @else {
               <span class="pi pi-trash"></span>
             }
 
-            {{ unsubscribeLoading ? 'Cancelando...' : textUnsubscribe() }}
+            {{ unsubscribeLoading() ? 'Cancelando...' : textUnsubscribe() }}
           </button>
         </div>
       }

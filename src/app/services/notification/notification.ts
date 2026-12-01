@@ -26,6 +26,12 @@ export class Notification {
     return this.http.get<NotificationSubscription | null>(`${this.apiUrl}/status`);
   }
 
+  updateSubscribe(subscriptionId: string, playlistIds?: string[]): Observable<string> {
+    const body = {playlistIds: playlistIds}
+    return this.http.post<string>(`${this.apiUrl}/subscriptions/${subscriptionId}/playlists`, body);
+    
+  }
+
   sendTestEmail(): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/test`, {});
   }
